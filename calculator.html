@@ -1,0 +1,922 @@
+c
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #7ee787;
+    --accent4: #f78166;
+    --text: #e6edf3;
+    --text-dim: #7d8590;
+    --glow: 0 0 20px rgba(0,212,255,0.4);
+    --glow2: 0 0 20px rgba(255,107,53,0.4);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background: var(--bg);
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(0,212,255,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(255,107,53,0.04) 0%, transparent 60%),
+      linear-gradient(0deg, transparent 24%, rgba(0,212,255,0.02) 25%, rgba(0,212,255,0.02) 26%, transparent 27%),
+      linear-gradient(90deg, transparent 24%, rgba(0,212,255,0.02) 25%, rgba(0,212,255,0.02) 26%, transparent 27%);
+    background-size: 100% 100%, 100% 100%, 50px 50px, 50px 50px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 24px;
+    animation: fadeDown 0.6s ease;
+  }
+  .header h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-shadow: var(--glow);
+  }
+  .header p {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    margin-top: 4px;
+  }
+
+  .calc-wrapper {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    animation: fadeUp 0.7s ease;
+  }
+
+  .calculator {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    width: 340px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05);
+    position: relative;
+    overflow: hidden;
+  }
+  .calculator::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.6;
+  }
+
+  /* Display */
+  .display-area {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .display-area::after {
+    content: '';
+    position: absolute;
+    top: 0; bottom: 0; right: 0;
+    width: 2px;
+    background: var(--accent);
+    opacity: 0.3;
+  }
+  .display-history {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    min-height: 18px;
+    text-align: right;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    letter-spacing: 1px;
+  }
+  .display-expression {
+    font-size: 0.85rem;
+    color: var(--accent);
+    text-align: right;
+    min-height: 20px;
+    word-break: break-all;
+    letter-spacing: 1px;
+  }
+  .display-result {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    color: var(--text);
+    text-align: right;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: color 0.2s;
+    letter-spacing: 2px;
+  }
+  .display-result.positive { color: var(--accent3); }
+  .display-result.negative { color: var(--accent4); }
+  .display-result.zero { color: var(--accent); }
+  .sign-badge {
+    position: absolute;
+    top: 10px; left: 12px;
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-weight: bold;
+  }
+  .sign-badge.pos { background: rgba(126,231,135,0.15); color: var(--accent3); border: 1px solid rgba(126,231,135,0.3); }
+  .sign-badge.neg { background: rgba(247,129,102,0.15); color: var(--accent4); border: 1px solid rgba(247,129,102,0.3); }
+  .sign-badge.zer { background: rgba(0,212,255,0.15); color: var(--accent); border: 1px solid rgba(0,212,255,0.3); }
+
+  /* Mode tabs */
+  .mode-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 14px;
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 3px;
+    border: 1px solid var(--border);
+  }
+  .mode-tab {
+    flex: 1;
+    padding: 6px;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.2s;
+  }
+  .mode-tab.active {
+    background: var(--surface2);
+    color: var(--accent);
+    border: 1px solid var(--border);
+    text-shadow: var(--glow);
+  }
+
+  /* Button grid */
+  .btn-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .btn-grid.sci {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  button.key {
+    padding: 14px 6px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.12s;
+    letter-spacing: 0.5px;
+    position: relative;
+    overflow: hidden;
+  }
+  button.key::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: white;
+    opacity: 0;
+    transition: opacity 0.1s;
+  }
+  button.key:active::after { opacity: 0.07; }
+  button.key:hover { border-color: var(--accent); background: var(--surface2); transform: translateY(-1px); }
+  button.key:active { transform: translateY(0); }
+
+  button.key.op { color: var(--accent); border-color: rgba(0,212,255,0.3); }
+  button.key.op:hover { background: rgba(0,212,255,0.1); box-shadow: var(--glow); }
+  button.key.eq {
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: bold;
+    border-color: var(--accent);
+    font-family: 'Orbitron', monospace;
+    box-shadow: var(--glow);
+  }
+  button.key.eq:hover { filter: brightness(1.15); }
+  button.key.clear { color: var(--accent4); border-color: rgba(247,129,102,0.3); }
+  button.key.clear:hover { background: rgba(247,129,102,0.1); }
+  button.key.fn { color: var(--accent3); border-color: rgba(126,231,135,0.3); font-size: 0.72rem; }
+  button.key.fn:hover { background: rgba(126,231,135,0.1); }
+  button.key.span2 { grid-column: span 2; }
+  button.key.span3 { grid-column: span 3; }
+
+  /* Equation panel */
+  .eq-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    width: 300px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    position: relative;
+    overflow: hidden;
+    max-height: 620px;
+    display: flex;
+    flex-direction: column;
+  }
+  .eq-panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent2), transparent);
+    opacity: 0.6;
+  }
+  .eq-panel h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 3px;
+    color: var(--accent2);
+    margin-bottom: 16px;
+    text-shadow: var(--glow2);
+  }
+  .eq-input-group {
+    margin-bottom: 12px;
+  }
+  .eq-input-group label {
+    display: block;
+    font-size: 0.65rem;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    margin-bottom: 5px;
+  }
+  .eq-input-group input, .eq-input-group select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.85rem;
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .eq-input-group input:focus, .eq-input-group select:focus {
+    border-color: var(--accent2);
+    box-shadow: 0 0 12px rgba(255,107,53,0.2);
+  }
+  .eq-input-group select option { background: var(--surface); }
+
+  .solve-btn {
+    width: 100%;
+    padding: 11px;
+    background: var(--accent2);
+    color: var(--bg);
+    border: none;
+    border-radius: 8px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 14px;
+    box-shadow: var(--glow2);
+    font-weight: 700;
+  }
+  .solve-btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+
+  .eq-result {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+    min-height: 80px;
+    font-size: 0.8rem;
+    line-height: 1.8;
+    flex: 1;
+    overflow-y: auto;
+  }
+  .eq-result .step { color: var(--text-dim); }
+  .eq-result .answer { color: var(--accent3); font-size: 1rem; font-family: 'Orbitron', sans-serif; }
+  .eq-result .error { color: var(--accent4); }
+  .eq-result .label { color: var(--accent2); font-size: 0.65rem; letter-spacing: 2px; }
+
+  /* History */
+  .history-log {
+    margin-top: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    max-height: 100px;
+    overflow-y: auto;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+  }
+  .history-log .h-item { border-bottom: 1px solid var(--border); padding: 4px 0; }
+  .history-log .h-item:last-child { border-bottom: none; }
+  .history-log .h-val { color: var(--text); float: right; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  @keyframes fadeDown { from { opacity:0; transform:translateY(-20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+
+  .blink { animation: pulse 1s infinite; }
+
+  @media (max-width: 720px) {
+    .calc-wrapper { flex-direction: column; }
+    .eq-panel { width: 340px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>// JAVA_CALC</h1>
+  <p>ADVANCED COMPUTATION ENGINE · v2.0</p>
+</div>
+
+<div class="calc-wrapper">
+
+  <!-- MAIN CALCULATOR -->
+  <div class="calculator">
+    <div class="display-area">
+      <span class="sign-badge zer" id="signBadge">ZERO</span>
+      <div class="display-history" id="historyDisplay"></div>
+      <div class="display-expression" id="exprDisplay"></div>
+      <div class="display-result zero" id="resultDisplay">0</div>
+    </div>
+
+    <div class="mode-tabs">
+      <button class="mode-tab active" onclick="switchMode('basic')">BASIC</button>
+      <button class="mode-tab" onclick="switchMode('sci')">SCI</button>
+      <button class="mode-tab" onclick="switchMode('prog')">PROG</button>
+    </div>
+
+    <!-- BASIC MODE -->
+    <div class="btn-grid" id="basicGrid">
+      <button class="key clear" onclick="clearAll()">AC</button>
+      <button class="key fn" onclick="toggleSign()">+/-</button>
+      <button class="key fn" onclick="percent()">%</button>
+      <button class="key op" onclick="appendOp('/')">÷</button>
+
+      <button class="key" onclick="appendNum('7')">7</button>
+      <button class="key" onclick="appendNum('8')">8</button>
+      <button class="key" onclick="appendNum('9')">9</button>
+      <button class="key op" onclick="appendOp('*')">×</button>
+
+      <button class="key" onclick="appendNum('4')">4</button>
+      <button class="key" onclick="appendNum('5')">5</button>
+      <button class="key" onclick="appendNum('6')">6</button>
+      <button class="key op" onclick="appendOp('-')">−</button>
+
+      <button class="key" onclick="appendNum('1')">1</button>
+      <button class="key" onclick="appendNum('2')">2</button>
+      <button class="key" onclick="appendNum('3')">3</button>
+      <button class="key op" onclick="appendOp('+')">+</button>
+
+      <button class="key" onclick="appendNum('0')">0</button>
+      <button class="key" onclick="appendDecimal()">.</button>
+      <button class="key fn" onclick="backspace()">⌫</button>
+      <button class="key eq" onclick="calculate()">=</button>
+    </div>
+
+    <!-- SCIENTIFIC MODE -->
+    <div class="btn-grid sci" id="sciGrid" style="display:none">
+      <button class="key fn" onclick="sciFunc('sin')">sin</button>
+      <button class="key fn" onclick="sciFunc('cos')">cos</button>
+      <button class="key fn" onclick="sciFunc('tan')">tan</button>
+      <button class="key fn" onclick="sciFunc('log')">log</button>
+
+      <button class="key fn" onclick="sciFunc('asin')">asin</button>
+      <button class="key fn" onclick="sciFunc('acos')">acos</button>
+      <button class="key fn" onclick="sciFunc('atan')">atan</button>
+      <button class="key fn" onclick="sciFunc('ln')">ln</button>
+
+      <button class="key fn" onclick="sciFunc('sqrt')">√x</button>
+      <button class="key fn" onclick="sciFunc('cbrt')">∛x</button>
+      <button class="key fn" onclick="sciFunc('sq')">x²</button>
+      <button class="key fn" onclick="sciFunc('cube')">x³</button>
+
+      <button class="key fn" onclick="sciFunc('abs')">|x|</button>
+      <button class="key fn" onclick="sciFunc('fact')">x!</button>
+      <button class="key fn" onclick="appendConst('PI')">π</button>
+      <button class="key fn" onclick="appendConst('E')">e</button>
+
+      <button class="key clear" onclick="clearAll()">AC</button>
+      <button class="key fn" onclick="toggleSign()">+/-</button>
+      <button class="key fn" onclick="backspace()">⌫</button>
+      <button class="key op" onclick="appendOp('**')">xʸ</button>
+
+      <button class="key" onclick="appendNum('7')">7</button>
+      <button class="key" onclick="appendNum('8')">8</button>
+      <button class="key" onclick="appendNum('9')">9</button>
+      <button class="key op" onclick="appendOp('/')">÷</button>
+
+      <button class="key" onclick="appendNum('4')">4</button>
+      <button class="key" onclick="appendNum('5')">5</button>
+      <button class="key" onclick="appendNum('6')">6</button>
+      <button class="key op" onclick="appendOp('*')">×</button>
+
+      <button class="key" onclick="appendNum('1')">1</button>
+      <button class="key" onclick="appendNum('2')">2</button>
+      <button class="key" onclick="appendNum('3')">3</button>
+      <button class="key op" onclick="appendOp('-')">−</button>
+
+      <button class="key" onclick="appendNum('0')">0</button>
+      <button class="key" onclick="appendDecimal()">.</button>
+      <button class="key fn" onclick="appendChar('(')"> ( </button>
+      <button class="key eq" onclick="calculate()">=</button>
+    </div>
+
+    <div class="btn-grid" id="progGrid" style="display:none">
+      <button class="key fn" onclick="convertBase('bin')">BIN</button>
+      <button class="key fn" onclick="convertBase('oct')">OCT</button>
+      <button class="key fn" onclick="convertBase('hex')">HEX</button>
+      <button class="key fn" onclick="convertBase('dec')">DEC</button>
+
+      <button class="key fn" onclick="bitOp('AND')">AND</button>
+      <button class="key fn" onclick="bitOp('OR')">OR</button>
+      <button class="key fn" onclick="bitOp('XOR')">XOR</button>
+      <button class="key fn" onclick="bitOp('NOT')">NOT</button>
+
+      <button class="key fn" onclick="bitOp('LSHIFT')">«</button>
+      <button class="key fn" onclick="bitOp('RSHIFT')">»</button>
+      <button class="key fn" onclick="sciFunc('abs')">|x|</button>
+      <button class="key fn" onclick="sciFunc('fact')">x!</button>
+
+      <button class="key clear" onclick="clearAll()">AC</button>
+      <button class="key fn" onclick="toggleSign()">+/-</button>
+      <button class="key fn" onclick="backspace()">⌫</button>
+      <button class="key op" onclick="appendOp('%')">mod</button>
+
+      <button class="key" onclick="appendNum('7')">7</button>
+      <button class="key" onclick="appendNum('8')">8</button>
+      <button class="key" onclick="appendNum('9')">9</button>
+      <button class="key op" onclick="appendOp('/')">÷</button>
+
+      <button class="key" onclick="appendNum('4')">4</button>
+      <button class="key" onclick="appendNum('5')">5</button>
+      <button class="key" onclick="appendNum('6')">6</button>
+      <button class="key op" onclick="appendOp('*')">×</button>
+
+      <button class="key" onclick="appendNum('1')">1</button>
+      <button class="key" onclick="appendNum('2')">2</button>
+      <button class="key" onclick="appendNum('3')">3</button>
+      <button class="key op" onclick="appendOp('-')">−</button>
+
+      <button class="key span2" onclick="appendNum('0')">0</button>
+      <button class="key op" onclick="appendOp('+')">+</button>
+      <button class="key eq" onclick="calculate()">=</button>
+    </div>
+
+    <!-- History -->
+    <div class="history-log" id="historyLog"><div style="color:var(--text-dim);font-size:0.65rem;letter-spacing:2px">HISTORY EMPTY</div></div>
+  </div>
+
+  <!-- EQUATION SOLVER PANEL -->
+  <div class="eq-panel">
+    <h3>// EQUATION SOLVER</h3>
+
+    <div class="eq-input-group">
+      <label>EQUATION TYPE</label>
+      <select id="eqType" onchange="updateEqInputs()">
+        <option value="linear">LINEAR  (ax + b = c)</option>
+        <option value="quadratic">QUADRATIC  (ax² + bx + c = 0)</option>
+        <option value="cubic">CUBIC  (ax³ + bx² + cx + d = 0)</option>
+        <option value="system">SYSTEM 2×2  (ax+by=c, dx+ey=f)</option>
+        <option value="expr">EXPRESSION EVAL</option>
+      </select>
+    </div>
+
+    <div id="eqInputs"></div>
+
+    <button class="solve-btn" onclick="solveEquation()">▶ SOLVE</button>
+
+    <div class="eq-result" id="eqResult">
+      <span class="label">AWAITING INPUT...</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let expression = '';
+let lastResult = '';
+let history = [];
+let pendingOp = null;
+let justCalculated = false;
+
+// ─── DISPLAY ──────────────────────────────────────────────────────────────────
+function updateDisplay(val) {
+  const el = document.getElementById('resultDisplay');
+  const badge = document.getElementById('signBadge');
+  const num = parseFloat(val);
+  el.className = 'display-result';
+  if (val === '' || val === '0' || isNaN(num) || num === 0) {
+    el.classList.add('zero'); badge.textContent = 'ZERO';
+    badge.className = 'sign-badge zer';
+  } else if (num > 0) {
+    el.classList.add('positive'); badge.textContent = '+POS';
+    badge.className = 'sign-badge pos';
+  } else {
+    el.classList.add('negative'); badge.textContent = '−NEG';
+    badge.className = 'sign-badge neg';
+  }
+  el.textContent = val || '0';
+  document.getElementById('exprDisplay').textContent = expression;
+}
+
+// ─── INPUT ────────────────────────────────────────────────────────────────────
+function appendNum(n) {
+  if (justCalculated) { expression = ''; justCalculated = false; }
+  expression += n;
+  updateDisplay(expression);
+}
+function appendOp(op) {
+  justCalculated = false;
+  if (expression && !"+-*/(**%".includes(expression.slice(-1))) {
+    expression += op;
+  } else if (expression) {
+    expression = expression.slice(0,-1) + op;
+  } else if (lastResult !== '') {
+    expression = lastResult + op;
+  }
+  updateDisplay(expression);
+}
+function appendDecimal() {
+  if (justCalculated) { expression = '0'; justCalculated = false; }
+  const parts = expression.split(/[\+\-\*\/]/);
+  const last = parts[parts.length-1];
+  if (!last.includes('.')) expression += '.';
+  updateDisplay(expression);
+}
+function appendChar(c) { expression += c; updateDisplay(expression); }
+function appendConst(c) {
+  if (justCalculated) { expression = ''; justCalculated = false; }
+  expression += (c === 'PI' ? 'Math.PI' : 'Math.E');
+  updateDisplay(expression);
+}
+function backspace() {
+  expression = expression.slice(0,-1);
+  updateDisplay(expression);
+}
+function clearAll() {
+  expression = ''; lastResult = ''; justCalculated = false;
+  document.getElementById('historyDisplay').textContent = '';
+  updateDisplay('');
+}
+function toggleSign() {
+  if (!expression) return;
+  if (expression.startsWith('-')) expression = expression.slice(1);
+  else expression = '-' + expression;
+  updateDisplay(expression);
+}
+function percent() {
+  try {
+    const v = eval(expression) / 100;
+    expression = String(v);
+    updateDisplay(expression);
+  } catch(e) {}
+}
+
+// ─── SCIENTIFIC ───────────────────────────────────────────────────────────────
+function sciFunc(fn) {
+  let val;
+  try { val = eval(expression || '0'); } catch(e) { val = 0; }
+  let result;
+  switch(fn) {
+    case 'sin':  result = Math.sin(val * Math.PI / 180); break;
+    case 'cos':  result = Math.cos(val * Math.PI / 180); break;
+    case 'tan':  result = Math.tan(val * Math.PI / 180); break;
+    case 'asin': result = Math.asin(val) * 180 / Math.PI; break;
+    case 'acos': result = Math.acos(val) * 180 / Math.PI; break;
+    case 'atan': result = Math.atan(val) * 180 / Math.PI; break;
+    case 'log':  result = Math.log10(val); break;
+    case 'ln':   result = Math.log(val); break;
+    case 'sqrt': result = Math.sqrt(val); break;
+    case 'cbrt': result = Math.cbrt(val); break;
+    case 'sq':   result = val * val; break;
+    case 'cube': result = val * val * val; break;
+    case 'abs':  result = Math.abs(val); break;
+    case 'fact': result = factorial(Math.round(val)); break;
+    default: return;
+  }
+  if (isNaN(result)) result = 'NaN';
+  addHistory(`${fn}(${round(val)})`, round(result));
+  expression = String(result);
+  lastResult = expression;
+  justCalculated = true;
+  updateDisplay(round(result));
+}
+function factorial(n) {
+  if (n < 0) return NaN;
+  if (n === 0 || n === 1) return 1;
+  if (n > 170) return Infinity;
+  let r = 1;
+  for (let i = 2; i <= n; i++) r *= i;
+  return r;
+}
+
+// ─── BITWISE ──────────────────────────────────────────────────────────────────
+function bitOp(op) {
+  const val = parseInt(expression) || 0;
+  if (op === 'NOT') {
+    expression = String(~val);
+    updateDisplay(expression);
+    return;
+  }
+  pendingOp = { op, val };
+  expression = '';
+}
+function convertBase(base) {
+  let val;
+  try { val = Math.floor(eval(expression || '0')); } catch(e) { return; }
+  let out;
+  switch(base) {
+    case 'bin': out = '0b' + val.toString(2); break;
+    case 'oct': out = '0o' + val.toString(8); break;
+    case 'hex': out = '0x' + val.toString(16).toUpperCase(); break;
+    case 'dec': out = String(val); break;
+  }
+  addHistory(`${base.toUpperCase()}(${val})`, out);
+  expression = out;
+  updateDisplay(out);
+  justCalculated = true;
+}
+
+// ─── MAIN CALCULATE ───────────────────────────────────────────────────────────
+function calculate() {
+  if (!expression) return;
+  let expr = expression;
+  if (pendingOp) {
+    const v2 = parseInt(expr) || 0;
+    const v1 = pendingOp.val;
+    let res;
+    switch(pendingOp.op) {
+      case 'AND': res = v1 & v2; break;
+      case 'OR': res = v1 | v2; break;
+      case 'XOR': res = v1 ^ v2; break;
+      case 'LSHIFT': res = v1 << v2; break;
+      case 'RSHIFT': res = v1 >> v2; break;
+      default: res = 0;
+    }
+    addHistory(`${v1} ${pendingOp.op} ${v2}`, res);
+    expression = String(res); lastResult = expression;
+    pendingOp = null; justCalculated = true;
+    document.getElementById('historyDisplay').textContent = `${v1} ${pendingOp?.op||''} ${v2} =`;
+    updateDisplay(round(res)); return;
+  }
+  try {
+    // Allow safe eval
+    const sanitized = expr.replace(/[^0-9+\-*/().%^a-zA-Z_]/g, '');
+    const result = eval(expr);
+    if (result === undefined || result === null) return;
+    const r = round(result);
+    document.getElementById('historyDisplay').textContent = expr + ' =';
+    addHistory(expr, r);
+    expression = String(result);
+    lastResult = expression;
+    justCalculated = true;
+    updateDisplay(r);
+  } catch(e) {
+    updateDisplay('ERROR');
+    expression = '';
+  }
+}
+
+function round(n) {
+  if (typeof n !== 'number') return n;
+  return parseFloat(n.toPrecision(12)).toString();
+}
+
+// ─── HISTORY ──────────────────────────────────────────────────────────────────
+function addHistory(expr, val) {
+  history.unshift({ expr, val });
+  if (history.length > 6) history.pop();
+  renderHistory();
+}
+function renderHistory() {
+  const el = document.getElementById('historyLog');
+  if (!history.length) { el.innerHTML = '<div style="color:var(--text-dim);font-size:0.65rem;letter-spacing:2px">HISTORY EMPTY</div>'; return; }
+  el.innerHTML = history.map(h =>
+    `<div class="h-item">${h.expr}<span class="h-val">${h.val}</span></div>`
+  ).join('');
+}
+
+// ─── MODE SWITCH ──────────────────────────────────────────────────────────────
+function switchMode(mode) {
+  document.querySelectorAll('.mode-tab').forEach((t,i) => {
+    t.classList.toggle('active', ['basic','sci','prog'][i] === mode);
+  });
+  document.getElementById('basicGrid').style.display = mode==='basic' ? 'grid' : 'none';
+  document.getElementById('sciGrid').style.display = mode==='sci' ? 'grid' : 'none';
+  document.getElementById('progGrid').style.display = mode==='prog' ? 'grid' : 'none';
+}
+
+// ─── EQUATION SOLVER ──────────────────────────────────────────────────────────
+const eqTemplates = {
+  linear: `
+    <div class="eq-input-group"><label>a (coefficient of x)</label><input id="ea" type="number" placeholder="1" value="2"/></div>
+    <div class="eq-input-group"><label>b (constant left)</label><input id="eb" type="number" placeholder="0" value="3"/></div>
+    <div class="eq-input-group"><label>c (right side)</label><input id="ec" type="number" placeholder="0" value="7"/></div>`,
+  quadratic: `
+    <div class="eq-input-group"><label>a (x²)</label><input id="ea" type="number" placeholder="1" value="1"/></div>
+    <div class="eq-input-group"><label>b (x)</label><input id="eb" type="number" placeholder="0" value="-5"/></div>
+    <div class="eq-input-group"><label>c (constant)</label><input id="ec" type="number" placeholder="0" value="6"/></div>`,
+  cubic: `
+    <div class="eq-input-group"><label>a (x³)</label><input id="ea" type="number" placeholder="1" value="1"/></div>
+    <div class="eq-input-group"><label>b (x²)</label><input id="eb" type="number" placeholder="0" value="-6"/></div>
+    <div class="eq-input-group"><label>c (x)</label><input id="ec" type="number" placeholder="0" value="11"/></div>
+    <div class="eq-input-group"><label>d (constant)</label><input id="ed" type="number" placeholder="0" value="-6"/></div>`,
+  system: `
+    <div class="eq-input-group"><label>Eq1: a</label><input id="ea" type="number" value="2"/></div>
+    <div class="eq-input-group"><label>Eq1: b</label><input id="eb" type="number" value="1"/></div>
+    <div class="eq-input-group"><label>Eq1: c (=)</label><input id="ec" type="number" value="5"/></div>
+    <div class="eq-input-group"><label>Eq2: d</label><input id="ed" type="number" value="1"/></div>
+    <div class="eq-input-group"><label>Eq2: e</label><input id="ee" type="number" value="3"/></div>
+    <div class="eq-input-group"><label>Eq2: f (=)</label><input id="ef" type="number" value="10"/></div>`,
+  expr: `<div class="eq-input-group"><label>EXPRESSION (use x as variable)</label><input id="ea" type="text" placeholder="x^2 - 4*x + 3" value="x^2 - 4*x + 3" style="font-size:0.8rem"/></div>
+         <div class="eq-input-group"><label>x VALUE</label><input id="eb" type="number" value="2"/></div>`
+};
+
+function updateEqInputs() {
+  const t = document.getElementById('eqType').value;
+  document.getElementById('eqInputs').innerHTML = eqTemplates[t];
+  document.getElementById('eqResult').innerHTML = '<span class="label">AWAITING INPUT...</span>';
+}
+updateEqInputs();
+
+function g(id) { const el = document.getElementById(id); return el ? parseFloat(el.value) : 0; }
+function gs(id) { const el = document.getElementById(id); return el ? el.value : ''; }
+
+function solveEquation() {
+  const type = document.getElementById('eqType').value;
+  const out = document.getElementById('eqResult');
+  let html = '';
+
+  if (type === 'linear') {
+    const a=g('ea'), b=g('eb'), c=g('ec');
+    // ax + b = c => x = (c-b)/a
+    html += `<div class="label">LINEAR EQUATION</div>`;
+    html += `<div class="step">${a}x + ${b} = ${c}</div>`;
+    html += `<div class="step">${a}x = ${c} − ${b} = ${c-b}</div>`;
+    if (a === 0) {
+      if (b === c) html += `<div class="answer">∞ solutions (identity)</div>`;
+      else html += `<div class="error">NO SOLUTION</div>`;
+    } else {
+      const x = (c-b)/a;
+      html += `<div class="step">x = ${c-b} ÷ ${a}</div>`;
+      html += `<div class="answer">x = ${round(x)}</div>`;
+      html += `<div class="step">${x>0?'POSITIVE':x<0?'NEGATIVE':'ZERO'} ROOT</div>`;
+    }
+  }
+
+  else if (type === 'quadratic') {
+    const a=g('ea'), b=g('eb'), c=g('ec');
+    html += `<div class="label">QUADRATIC EQUATION</div>`;
+    html += `<div class="step">${a}x² + ${b}x + ${c} = 0</div>`;
+    const disc = b*b - 4*a*c;
+    html += `<div class="step">Δ = b²−4ac = ${b}²−4(${a})(${c}) = ${round(disc)}</div>`;
+    if (a === 0) {
+      html += `<div class="error">Not quadratic (a=0)</div>`;
+    } else if (disc > 0) {
+      const x1 = (-b + Math.sqrt(disc)) / (2*a);
+      const x2 = (-b - Math.sqrt(disc)) / (2*a);
+      html += `<div class="step">Δ > 0 → TWO REAL ROOTS</div>`;
+      html += `<div class="answer">x₁ = ${round(x1)}&nbsp;&nbsp;x₂ = ${round(x2)}</div>`;
+      html += `<div class="step">x₁ is ${x1>0?'positive':x1<0?'negative':'zero'} · x₂ is ${x2>0?'positive':x2<0?'negative':'zero'}</div>`;
+    } else if (disc === 0) {
+      const x = -b/(2*a);
+      html += `<div class="step">Δ = 0 → ONE REPEATED ROOT</div>`;
+      html += `<div class="answer">x = ${round(x)}</div>`;
+    } else {
+      const re = -b/(2*a);
+      const im = Math.sqrt(-disc)/(2*a);
+      html += `<div class="step">Δ < 0 → COMPLEX ROOTS</div>`;
+      html += `<div class="answer">x = ${round(re)} ± ${round(im)}i</div>`;
+    }
+  }
+
+  else if (type === 'cubic') {
+    const a=g('ea'), b=g('eb'), c=g('ec'), d=g('ed');
+    html += `<div class="label">CUBIC EQUATION</div>`;
+    html += `<div class="step">${a}x³ + ${b}x² + ${c}x + ${d} = 0</div>`;
+    const roots = solveCubic(a,b,c,d);
+    html += `<div class="step">Roots (numerical):</div>`;
+    roots.forEach((r,i) => {
+      const sign = typeof r==='number' ? (r>0?'pos':r<0?'neg':'zero') : 'complex';
+      html += `<div class="answer">x${i+1} = ${typeof r==='number'?round(r):r} <small style="color:var(--text-dim)">[${sign}]</small></div>`;
+    });
+  }
+
+  else if (type === 'system') {
+    const a=g('ea'), b=g('eb'), c=g('ec'), d=g('ed'), e=g('ee'), f=g('ef');
+    html += `<div class="label">2×2 LINEAR SYSTEM</div>`;
+    html += `<div class="step">${a}x + ${b}y = ${c}</div>`;
+    html += `<div class="step">${d}x + ${e}y = ${f}</div>`;
+    const det = a*e - b*d;
+    html += `<div class="step">det = ${a}·${e} − ${b}·${d} = ${round(det)}</div>`;
+    if (Math.abs(det) < 1e-10) {
+      html += `<div class="error">NO UNIQUE SOLUTION (det=0)</div>`;
+    } else {
+      const x = (c*e - b*f)/det;
+      const y = (a*f - c*d)/det;
+      html += `<div class="answer">x = ${round(x)}</div>`;
+      html += `<div class="answer">y = ${round(y)}</div>`;
+    }
+  }
+
+  else if (type === 'expr') {
+    const expr = gs('ea').replace(/\^/g,'**');
+    const xval = g('eb');
+    try {
+      const fn = new Function('x', `return ${expr};`);
+      const res = fn(xval);
+      html += `<div class="label">EXPRESSION EVAL</div>`;
+      html += `<div class="step">f(x) = ${gs('ea')}</div>`;
+      html += `<div class="step">x = ${xval}</div>`;
+      html += `<div class="answer">f(${xval}) = ${round(res)}</div>`;
+      html += `<div class="step">Result is ${res>0?'POSITIVE':res<0?'NEGATIVE':'ZERO'}</div>`;
+    } catch(e) {
+      html += `<div class="error">PARSE ERROR: ${e.message}</div>`;
+    }
+  }
+
+  out.innerHTML = html;
+}
+
+// Numerical cubic solver (Cardano / eigenvalue fallback)
+function solveCubic(a,b,c,d) {
+  if (a === 0) {
+    // quadratic
+    const disc = b*b-4*c*d; // not exactly, but repurpose
+    return ['(use quadratic)'];
+  }
+  // normalize
+  const p = b/a, q = c/a, r = d/a;
+  // find roots numerically via companion
+  const roots = [];
+  // use durand-kerner for 3 roots
+  let z0 = {re: 0.4, im: 0.9};
+  let z1 = {re: -0.4, im: 0.9};
+  let z2 = {re: -0.4, im: -0.9};
+  const poly = (z) => {
+    // z^3 + p*z^2 + q*z + r
+    const z2_ = cmul(z,z);
+    const z3 = cmul(z2_,z);
+    return cadd(cadd(cadd(z3, cscale(z2_,p)), cscale(z,q)), {re:r,im:0});
+  };
+  for (let iter=0; iter<100; iter++) {
+    const f0=poly(z0), f1=poly(z1), f2=poly(z2);
+    const dz0 = cdiv(f0, cmul(csub(z0,z1),csub(z0,z2)));
+    const dz1 = cdiv(f1, cmul(csub(z1,z0),csub(z1,z2)));
+    const dz2 = cdiv(f2, cmul(csub(z2,z0),csub(z2,z1)));
+    z0 = csub(z0,dz0); z1 = csub(z1,dz1); z2 = csub(z2,dz2);
+  }
+  const fmt = z => Math.abs(z.im) < 1e-6 ? z.re : `${round(z.re)}+${round(z.im)}i`;
+  return [fmt(z0), fmt(z1), fmt(z2)];
+}
+function cadd(a,b){return{re:a.re+b.re,im:a.im+b.im}}
+function csub(a,b){return{re:a.re-b.re,im:a.im-b.im}}
+function cmul(a,b){return{re:a.re*b.re-a.im*b.im,im:a.re*b.im+a.im*b.re}}
+function cdiv(a,b){const d=b.re*b.re+b.im*b.im;return{re:(a.re*b.re+a.im*b.im)/d,im:(a.im*b.re-a.re*b.im)/d}}
+function cscale(a,s){return{re:a.re*s,im:a.im*s}}
+
+// Keyboard support
+document.addEventListener('keydown', e => {
+  if (e.key >= '0' && e.key <= '9') appendNum(e.key);
+  else if (e.key === '+') appendOp('+');
+  else if (e.key === '-') appendOp('-');
+  else if (e.key === '*') appendOp('*');
+  else if (e.key === '/') { e.preventDefault(); appendOp('/'); }
+  else if (e.key === 'Enter' || e.key === '=') calculate();
+  else if (e.key === 'Backspace') backspace();
+  else if (e.key === 'Escape') clearAll();
+  else if (e.key === '.') appendDecimal();
+});
+</script>
+</body>
+</html>
